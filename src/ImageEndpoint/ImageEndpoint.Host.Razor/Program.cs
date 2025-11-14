@@ -7,8 +7,11 @@ builder.Services.AddRazorPages();
 
 builder.Services.AddScoped<ISourceImagesRepository, LocalDiskSourceImagesRepository>();
 builder.Services.AddScoped<IConvertedImagesRepository,ConvertedImagesRepository>();
+using ImageEndpoint.Core.Endpoint;
+
 builder.Services.AddScoped<IImageConverter,ImageMagickImageConverter>();
 builder.Services.AddScoped<IImageConverterHandler,BasicImageConverterHandler>();
+builder.Services.AddScoped<ImageEndpointHandler>();
 
 var app = builder.Build();
 

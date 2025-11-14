@@ -6,47 +6,40 @@ namespace ImageEndpoint.Core;
 public class ImageConversionInputArgs
 {
     public ImageConversionInputArgs(
-        string sourceImageId, 
-        int targetWidth, 
-        int targetHeight, 
+        string? sourceImageId,
+        string? targetWidth,
+        string? targetHeight,
         string conversionType, 
         string? targetFormat = null, 
-        int? quality = 100
+        int? quality = 100,
+        Stream? sourceStream = null
     )
     {
-        if(targetHeight <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(targetHeight), targetHeight, "Height must be greater than 0");
-        }
-        
-        if(targetWidth <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(targetWidth), targetWidth, "Width must be greater than 0");
-        }
-        
         if(quality is < 0 or > 100)
         {
             throw new ArgumentOutOfRangeException(nameof(quality), quality, "Quality must be between 0 and 100");
         }
-        
-        if(String.IsNullOrWhiteSpace(sourceImageId))
+
+        if (sourceStream is null && string.IsNullOrWhiteSpace(sourceImageId))
         {
-            throw new ArgumentException("Value cannot be null or whitespace.", nameof(sourceImageId));
+            throw new ArgumentException("Either sourceStream or sourceImageId must be provided.");
         }
         
         SourceImageId = sourceImageId;
         Width = targetWidth;
         Height = targetHeight;
+        SourceStream = sourceStream;
         TargetFormat = targetFormat;
         Type = conversionType;
         Quality = quality;
     }
     
-    public string SourceImageId { get; }
+    public string? SourceImageId { get; }
+    public Stream? SourceStream { get; }
     
-    public int Width { get; }
+    public string? Width { get; }
     
-    public int Height { get; }
+    public string? Height { get; }
     
     /// <summary>
     /// When null, the format will be the same as the source image
@@ -70,6 +63,7 @@ public class ImageConversionArgs
 {
     public ImageConversionArgs(ImageConversionInputArgs inputArgs) : this(
         inputArgs.SourceImageId,
+        inputArgs.SourceStream,
         inputArgs.Width,
         inputArgs.Height,
         inputArgs.Type,
@@ -80,35 +74,27 @@ public class ImageConversionArgs
     }
     
     public ImageConversionArgs(
-        string sourceImageId, 
-        int targetWidth, 
-        int targetHeight, 
+        string? sourceImageId,
+        Stream? sourceStream,
+        string? targetWidth,
+        string? targetHeight,
         string conversionType, 
         string targetFormat, 
         int? quality = 100
     )
     {
-        if(targetHeight <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(targetHeight), targetHeight, "Height must be greater than 0");
-        }
-        
-        if(targetWidth <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(targetWidth), targetWidth, "Width must be greater than 0");
-        }
-        
         if(quality is < 0 or > 100)
         {
             throw new ArgumentOutOfRangeException(nameof(quality), quality, "Quality must be between 0 and 100");
         }
         
-        if(String.IsNullOrWhiteSpace(sourceImageId))
+        if (sourceStream is null && string.IsNullOrWhiteSpace(sourceImageId))
         {
-            throw new ArgumentException("Value cannot be null or whitespace.", nameof(sourceImageId));
+            throw new ArgumentException("Either sourceStream or sourceImageId must be provided.");
         }
         
         SourceImageId = sourceImageId;
+        SourceStream = sourceStream;
         Width = targetWidth;
         Height = targetHeight;
         TargetFormat = targetFormat;
@@ -116,11 +102,12 @@ public class ImageConversionArgs
         Quality = quality;
     }
     
-    public string SourceImageId { get; }
+    public string? SourceImageId { get; }
+    public Stream? SourceStream { get; }
     
-    public int Width { get; }
+    public string? Width { get; }
     
-    public int Height { get; }
+    public string? Height { get; }
     
     public string TargetFormat { get; private set; }
     
@@ -140,9 +127,4 @@ public class ImageConversionArgs
         };
     }
     
-    public ImageConversionArgs SetTargetFormat(string format)
-    {
-        TargetFormat = format;
-        return this;
-    }
 }
