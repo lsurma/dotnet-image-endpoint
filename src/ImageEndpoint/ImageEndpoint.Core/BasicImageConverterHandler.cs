@@ -26,7 +26,15 @@ public class BasicImageConverterHandler : IImageConverterHandler
         if (inputArgs.TargetFormat is null)
         {
             var sourceFileInfo = await SourceImagesRepository.GetFileInfoAsync(inputArgs.SourceImageId, cancellationToken);
-            args.SetTargetFormat(sourceFileInfo.Format);
+            args = new ImageConversionArgs(
+                inputArgs.SourceImageId,
+                inputArgs.SourceStream,
+                inputArgs.Width,
+                inputArgs.Height,
+                inputArgs.Type,
+                sourceFileInfo.Format,
+                inputArgs.Quality
+            );
         }
         
         // Check if converted already exists

@@ -19,8 +19,8 @@ public static class ImageUrlEncoding
         
     public static string WithImgConversion(
         this string currentUrl, 
-        int targetWidth, 
-        int targetHeight, 
+        string? targetWidth,
+        string? targetHeight,
         string conversionType = ImageConverterConsts.ConversionTypes.Default,
         string? targetFormat = null, 
         int? quality = 100
@@ -36,8 +36,8 @@ public static class ImageUrlEncoding
     public static string WithImgConversion(
         this string currentUrl, 
         string sourceImageId,
-        int targetWidth, 
-        int targetHeight, 
+        string? targetWidth,
+        string? targetHeight,
         string conversionType = ImageConverterConsts.ConversionTypes.Default,
         string? targetFormat = null, 
         int? quality = 100
@@ -49,8 +49,8 @@ public static class ImageUrlEncoding
     public static string WithImgConversion(
         this Uri uri, 
         string sourceImageId,
-        int targetWidth, 
-        int targetHeight, 
+        string? targetWidth,
+        string? targetHeight,
         string conversionType = ImageConverterConsts.ConversionTypes.Default,
         string? targetFormat = null, 
         int? quality = 100
@@ -62,8 +62,8 @@ public static class ImageUrlEncoding
     public static string UrlWithConversion(
         string currentUrl, 
         string sourceImageId,
-        int targetWidth, 
-        int targetHeight, 
+        string? targetWidth,
+        string? targetHeight,
         string conversionType = ImageConverterConsts.ConversionTypes.Default,
         string? targetFormat = null, 
         int? quality = 100
@@ -81,8 +81,12 @@ public static class ImageUrlEncoding
         
         var url = new Uri(currentUrl);
         var query = HttpUtility.ParseQueryString(url.Query);
-        query[WidthParamName] = args.Width.ToString();
-        query[HeightParamName] = args.Height.ToString();
+
+        if(args.Width is not null)
+            query[WidthParamName] = args.Width.ToString();
+
+        if(args.Height is not null)
+            query[HeightParamName] = args.Height.ToString();
         
         if(args.TargetFormat != null)
         {
@@ -106,8 +110,8 @@ public static class ImageUrlEncoding
     {
         var dictionary = query.ToDictionary(x => x.Key, x => x.Value);
     
-        var targetWidth = Convert.ToInt32(dictionary.GetValueOrDefault(WidthParamName).FirstOrDefault());
-        var targetHeight = Convert.ToInt32(dictionary.GetValueOrDefault(HeightParamName).FirstOrDefault());
+        var targetWidth = dictionary.GetValueOrDefault(WidthParamName).FirstOrDefault();
+        var targetHeight = dictionary.GetValueOrDefault(HeightParamName).FirstOrDefault();
 
         string? targetFormat = null;
         if (dictionary.TryGetValue(FormatParamName, out var value))
@@ -126,7 +130,8 @@ public static class ImageUrlEncoding
             throw new ArgumentException("Conversion type is required");
         }
         
-        var quality = Convert.ToInt32(dictionary.GetValueOrDefault(QualityParamName).FirstOrDefault());
+        var qualityStr = dictionary.GetValueOrDefault(QualityParamName).FirstOrDefault();
+        int? quality = qualityStr is not null ? Convert.ToInt32(qualityStr) : null;
         var checksum = dictionary.GetValueOrDefault(ChecksumParamName).FirstOrDefault();
         
         var input = new ImageConversionInputArgs(
